@@ -89,14 +89,19 @@ class Client:
         return _as_list(raw)
 
     def _get_ocids(self, limit: int) -> list[str]:
-        """Fetch up to `limit` OCID strings from the API."""
+        """Fetch up to `limit` OCID strings from the API.
+
+        /releases/ocids returns a list of {"value": "<ocid>"} objects.
+        """
         raw = self._get("/releases/ocids", params={"limit": limit})
-        if isinstance(raw, list):
-            return [str(o) for o in raw]
-        if isinstance(raw, dict):
-            items = raw.get("content") or raw.get("releases") or []
-            return [str(o) for o in items]
-        return []
+        items = raw if isinstance(raw, list) else (raw.get("content") or raw.get("releases") or [])
+        result = []
+        for o in items:
+            if isinstance(o, dict):
+                result.append(o.get("value") or o.get("ocid") or str(o))
+            else:
+                result.append(str(o))
+        return result
 
     def search_by_date_range(
         self,
