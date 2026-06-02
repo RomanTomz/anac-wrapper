@@ -13,6 +13,8 @@ Key API design constraints:
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
 import httpx
 
 from anac_ocds.config import (
@@ -20,6 +22,7 @@ from anac_ocds.config import (
     DEFAULT_HEADERS,
     DEFAULT_PAGE_SIZE,
     DEFAULT_TIMEOUT,
+    OCID_FETCH_WORKERS,
     SEARCH_BATCH_SIZE,
 )
 
@@ -85,6 +88,61 @@ class Client:
         raw = self._get(f"/releases/{ocid}")
         return _as_list(raw)
 
+    def _get_ocids(self, limit: int) -> list[str]:
+        """Fetch up to `limit` OCID strings from the API."""
+        raw = self._get("/releases/ocids", params={"limit": limit})
+        if isinstance(raw, list):
+            return [str(o) for o in raw]
+        if isinstance(raw, dict):
+            items = raw.get("content") or raw.get("releases") or []
+            return [str(o) for o in items]
+        return []
+
+    def search_by_date_range(
+        self,
+        start_date: str,
+        end_date: str,
+        buyer: str | None = None,
+        supplier: str | None = None,
+        limit: int = 200,
+        max_workers: int = OCID_FETCH_WORKERS,
+    ) -> list[dict]:
+        """Fetch releases whose date falls within [start_date, end_date].
+
+        Retrieves a pool of OCIDs from the API, fetches each concurrently, then
+        filters by date range and optional buyer/supplier substring.
+
+        Args:
+            start_date: Inclusive lower bound, ISO format (e.g. "2024-01-01").
+            end_date: Inclusive upper bound, ISO format (e.g. "2024-12-31").
+            buyer: Buyer name substring (case-insensitive, in-memory filter).
+            supplier: Supplier name substring (case-insensitive, in-memory filter).
+            limit: Maximum records to return after filtering.
+            max_workers: Number of concurrent OCID fetch threads.
+        """
+        # Fetch more OCIDs than limit to compensate for date-range filtering loss
+        fetch_count = min(limit * 5, 500)
+        ocids = self._get_ocids(fetch_count)
+
+        releases: list[dict] = []
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            futures = {pool.submit(self.get_release, ocid): ocid for ocid in ocids}
+            for future in as_completed(futures):
+                try:
+                    releases.extend(future.result())
+                except (AnacClientError, AnacTimeoutError):
+                    pass
+
+        releases = [
+            r for r in releases
+            if _in_date_range(r.get("date") or "", start_date, end_date)
+        ]
+
+        if buyer or supplier:
+            releases = _filter_releases(releases, buyer=buyer, supplier=supplier, year=None)
+
+        return releases[:limit]
+
     def search_contracts(
         self,
         buyer: str | None = None,
@@ -142,6 +200,12 @@ def _as_list(raw: list | dict) -> list[dict]:
         if "content" in raw:
             return raw["content"]
     return []
+
+
+def _in_date_range(date_str: str, start: str, end: str) -> bool:
+    """Return True if date_str (ISO) falls within [start, end] (lexicographic compare)."""
+    truncated = date_str[:10]
+    return bool(truncated) and start <= truncated <= end
 
 
 def _filter_releases(

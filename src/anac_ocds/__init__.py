@@ -8,4 +8,5 @@ __all__ = [
     "AnacClientError",
     "AnacTimeoutError",
     "releases_to_contracts",
+    "bulk",
 ]

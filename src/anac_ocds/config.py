@@ -33,3 +33,24 @@ THRESHOLD_WINDOW_PCT = 0.10
 
 # ANAC portal URL template for CIG drill-through
 CIG_PORTAL_URL = "https://www.anticorruzione.it/-/contratto-{cig}"
+
+# Bulk open-data download URLs (updated monthly by ANAC)
+BULK_DATASETS: dict[str, str] = {
+    "aggiudicazioni": (
+        "https://dati.anticorruzione.it/opendata/download/dataset/"
+        "aggiudicazioni/filesystem/aggiudicazioni_csv.zip"
+    ),
+    "aggiudicatari": (
+        "https://dati.anticorruzione.it/opendata/download/dataset/"
+        "aggiudicatari/filesystem/aggiudicatari_csv.zip"
+    ),
+}
+
+# Local cache directory for bulk downloads (~/.anac_ocds/cache by default)
+BULK_CACHE_DIR = "~/.anac_ocds/cache"
+
+# Re-download bulk files after this many days
+BULK_CACHE_MAX_AGE_DAYS = 7
+
+# Maximum concurrent requests when fetching individual OCID releases
+OCID_FETCH_WORKERS = 10
