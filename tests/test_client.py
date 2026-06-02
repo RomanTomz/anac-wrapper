@@ -2,36 +2,7 @@
 
 from __future__ import annotations
 
-from anac_ocds.client import _filter_releases, _in_date_range
-
-# ------------------------------------------------------------------
-# _in_date_range
-# ------------------------------------------------------------------
-
-
-def test_in_date_range_within() -> None:
-    assert _in_date_range("2024-06-15T12:00:00Z", "2024-01-01", "2024-12-31") is True
-
-
-def test_in_date_range_on_start() -> None:
-    assert _in_date_range("2024-01-01", "2024-01-01", "2024-12-31") is True
-
-
-def test_in_date_range_on_end() -> None:
-    assert _in_date_range("2024-12-31", "2024-01-01", "2024-12-31") is True
-
-
-def test_in_date_range_before_start() -> None:
-    assert _in_date_range("2023-12-31", "2024-01-01", "2024-12-31") is False
-
-
-def test_in_date_range_after_end() -> None:
-    assert _in_date_range("2025-01-01", "2024-01-01", "2024-12-31") is False
-
-
-def test_in_date_range_empty_string() -> None:
-    assert _in_date_range("", "2024-01-01", "2024-12-31") is False
-
+from anac_ocds.client import _filter_releases
 
 # ------------------------------------------------------------------
 # _filter_releases (buyer / supplier / year)

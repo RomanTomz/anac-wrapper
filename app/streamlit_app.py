@@ -147,9 +147,8 @@ if page == "Search":
     # ── Tab 2: Date-range search ──────────────────────────────────
     with tab_daterange:
         st.caption(
-            "Fetches a pool of OCIDs from the API and retrieves each release concurrently. "
-            "Includes full buyer and supplier names. "
-            "Results are filtered to the selected date window."
+            "Filters releases by **tender start date** using the ANAC API natively. "
+            "Includes full buyer and supplier names. Buyer/supplier fields are filtered locally."
         )
         with st.form("daterange_form"):
             col1, col2 = st.columns(2)

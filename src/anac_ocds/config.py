@@ -52,5 +52,3 @@ BULK_CACHE_DIR = "~/.anac_ocds/cache"
 # Re-download bulk files after this many days
 BULK_CACHE_MAX_AGE_DAYS = 7
 
-# Maximum concurrent requests when fetching individual OCID releases
-OCID_FETCH_WORKERS = 10
