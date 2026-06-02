@@ -1,0 +1,157 @@
+[
+  {
+    "ocid": "ocds-it-anac-2024-CIG-abc123",
+    "id": "ocds-it-anac-2024-CIG-abc123-award",
+    "date": "2024-03-15T00:00:00Z",
+    "tag": ["award"],
+    "initiationType": "tender",
+    "parties": [
+      {
+        "id": "IT-CF-00123456789",
+        "name": "Comune di Roma",
+        "roles": ["buyer"],
+        "identifier": {"scheme": "IT-CF", "id": "00123456789", "legalName": "Comune di Roma"}
+      },
+      {
+        "id": "IT-CF-09876543210",
+        "name": "Forniture SpA",
+        "roles": ["supplier", "tenderer"],
+        "identifier": {"scheme": "IT-CF", "id": "09876543210", "legalName": "Forniture SpA"}
+      }
+    ],
+    "buyer": {
+      "id": "IT-CF-00123456789",
+      "name": "Comune di Roma"
+    },
+    "tender": {
+      "id": "ABC123456",
+      "title": "Fornitura di cancelleria per uffici comunali",
+      "description": "Acquisto di materiale di cancelleria per gli uffici del Comune",
+      "procurementMethod": "direct",
+      "procurementMethodDetails": "affidamento diretto",
+      "numberOfTenderers": 1,
+      "value": {"amount": 45000.00, "currency": "EUR"},
+      "items": [
+        {
+          "id": "1",
+          "classification": {"scheme": "CPV", "id": "30192000", "description": "Office supplies"},
+          "description": "Materiale di cancelleria"
+        }
+      ]
+    },
+    "awards": [
+      {
+        "id": "award-001",
+        "date": "2024-03-10",
+        "suppliers": [
+          {
+            "id": "IT-CF-09876543210",
+            "name": "Forniture SpA",
+            "identifier": {"scheme": "IT-CF", "id": "09876543210"}
+          }
+        ],
+        "value": {"amount": 45000.00, "currency": "EUR"}
+      }
+    ],
+    "contracts": [
+      {
+        "id": "contract-001",
+        "awardID": "award-001",
+        "period": {
+          "startDate": "2024-04-01",
+          "endDate": "2024-12-31"
+        },
+        "value": {"amount": 45000.00, "currency": "EUR"}
+      }
+    ]
+  },
+  {
+    "ocid": "ocds-it-anac-2024-CIG-def456",
+    "id": "ocds-it-anac-2024-CIG-def456-award",
+    "date": "2024-06-01T00:00:00Z",
+    "tag": ["award"],
+    "initiationType": "tender",
+    "parties": [
+      {
+        "id": "IT-CF-00123456789",
+        "name": "Comune di Roma",
+        "roles": ["buyer"],
+        "identifier": {"scheme": "IT-CF", "id": "00123456789", "legalName": "Comune di Roma"}
+      },
+      {
+        "id": "IT-CF-09876543210",
+        "name": "Forniture SpA",
+        "roles": ["supplier"],
+        "identifier": {"scheme": "IT-CF", "id": "09876543210"}
+      }
+    ],
+    "buyer": {"id": "IT-CF-00123456789", "name": "Comune di Roma"},
+    "tender": {
+      "id": "DEF456789",
+      "title": "Servizi di pulizia edifici comunali",
+      "procurementMethod": "open",
+      "numberOfTenderers": 1,
+      "value": {"amount": 198000.00, "currency": "EUR"}
+    },
+    "awards": [
+      {
+        "id": "award-002",
+        "date": "2024-05-20",
+        "suppliers": [{"id": "IT-CF-09876543210", "name": "Forniture SpA"}],
+        "value": {"amount": 198000.00, "currency": "EUR"}
+      }
+    ],
+    "contracts": [
+      {
+        "id": "contract-002",
+        "awardID": "award-002",
+        "period": {"startDate": "2024-07-01", "endDate": "2025-06-30"},
+        "value": {"amount": 198000.00, "currency": "EUR"}
+      }
+    ]
+  },
+  {
+    "ocid": "ocds-it-anac-2023-CIG-ghi789",
+    "id": "ocds-it-anac-2023-CIG-ghi789-award",
+    "date": "2023-11-01T00:00:00Z",
+    "tag": ["award"],
+    "parties": [
+      {
+        "id": "IT-CF-11111111111",
+        "name": "ASL Napoli",
+        "roles": ["buyer"],
+        "identifier": {"scheme": "IT-CF", "id": "11111111111"}
+      },
+      {
+        "id": "IT-CF-22222222222",
+        "name": "MedTech Srl",
+        "roles": ["supplier"],
+        "identifier": {"scheme": "IT-CF", "id": "22222222222"}
+      }
+    ],
+    "buyer": {"id": "IT-CF-11111111111", "name": "ASL Napoli"},
+    "tender": {
+      "id": "GHI789012",
+      "title": "Dispositivi medici monouso",
+      "procurementMethod": "open",
+      "numberOfTenderers": 3,
+      "value": {"amount": 500000.00, "currency": "EUR"}
+    },
+    "awards": [
+      {
+        "id": "award-003",
+        "date": "2023-10-15",
+        "suppliers": [{"id": "IT-CF-22222222222", "name": "MedTech Srl"}],
+        "value": {"amount": 500000.00, "currency": "EUR"}
+      }
+    ],
+    "contracts": [
+      {
+        "id": "contract-003",
+        "awardID": "award-003",
+        "period": {"startDate": "2024-01-01", "endDate": "2024-12-31"},
+        "value": {"amount": 500000.00, "currency": "EUR"}
+      }
+    ]
+  }
+]
