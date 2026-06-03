@@ -71,141 +71,75 @@ if page == "Search":
     st.markdown(
         "Search ANAC's public procurement database. Results are normalised from raw OCDS data."
     )
+    st.caption(
+        "**CIG search** queries the API directly. "
+        "**Buyer / supplier / year** filters work on a local batch of recent releases — "
+        "they do not search the full ANAC database. "
+        "For date-range or large-scale supplier searches, use **Bulk Search**."
+    )
 
-    tab_direct, tab_daterange = st.tabs(["Direct lookup", "Date-range search"])
-
-    # ── Tab 1: Direct lookup ──────────────────────────────────────
-    with tab_direct:
-        st.caption(
-            "**CIG search** queries the API directly. "
-            "**Buyer / supplier / year** filters work on a local batch of recent releases — "
-            "they do not search the full ANAC database."
-        )
-        with st.form("search_form"):
-            col1, col2 = st.columns(2)
-            with col1:
-                buyer = st.text_input(
-                    "Contracting authority (buyer)", placeholder="e.g. Comune di Roma"
-                )
-                cig = st.text_input("CIG code", placeholder="e.g. ABC1234567")
-            with col2:
-                supplier = st.text_input("Supplier name", placeholder="e.g. Forniture SpA")
-                year = st.number_input(
-                    "Year", min_value=2010, max_value=2030, value=None, step=1
-                )
-            limit = st.slider("Max records", min_value=10, max_value=500, value=100, step=10)
-            submitted = st.form_submit_button("Search", type="primary")
-
-        if submitted:
-            if not any([buyer, supplier, cig]):
-                st.warning("Please enter at least one search term.")
-            else:
-                with st.spinner("Fetching from ANAC API…"):
-                    try:
-                        client = Client()
-                        releases = client.search_contracts(
-                            buyer=buyer or None,
-                            supplier=supplier or None,
-                            cig=cig or None,
-                            year=int(year) if year else None,
-                            limit=limit,
-                        )
-                        df = releases_to_contracts(releases)
-                        _set_df(df)
-                    except AnacTimeoutError:
-                        st.error("Request timed out. The ANAC API may be slow — try again.")
-                        df = None
-                    except AnacClientError as exc:
-                        st.error(f"API error: {exc}")
-                        df = None
-
-                if df is not None:
-                    if df.is_empty():
-                        st.info("No results found for this query.")
-                    else:
-                        st.success(f"Found **{len(df):,}** contract(s).")
-                        st.dataframe(
-                            df.select([
-                                "cig", "buyer_name", "supplier_name",
-                                "tender_title", "procurement_method",
-                                "contract_value", "currency", "award_date",
-                            ]),
-                            use_container_width=True,
-                            hide_index=True,
-                        )
-                        st.caption(
-                            "Switch to **Profile**, **Red Flags**, or **Export** to explore."
-                        )
-
-        df = _get_df()
-        if df is not None and not df.is_empty() and not submitted:
-            st.info(
-                f"Current dataset: **{len(df):,}** contracts loaded. "
-                "Use the form above to run a new search."
+    with st.form("search_form"):
+        col1, col2 = st.columns(2)
+        with col1:
+            buyer = st.text_input(
+                "Contracting authority (buyer)", placeholder="e.g. Comune di Roma"
             )
-
-    # ── Tab 2: Date-range search ──────────────────────────────────
-    with tab_daterange:
-        st.caption(
-            "Filters releases by **tender start date** using the ANAC API natively. "
-            "Includes full buyer and supplier names. Buyer/supplier fields are filtered locally."
-        )
-        with st.form("daterange_form"):
-            col1, col2 = st.columns(2)
-            with col1:
-                start_date = st.date_input("Start date", value=None)
-                dr_buyer = st.text_input(
-                    "Buyer (optional)", placeholder="e.g. Comune di Roma", key="dr_buyer"
-                )
-            with col2:
-                end_date = st.date_input("End date", value=None)
-                dr_supplier = st.text_input(
-                    "Supplier (optional)", placeholder="e.g. Forniture SpA", key="dr_supplier"
-                )
-            dr_limit = st.slider(
-                "Max records", min_value=10, max_value=500, value=100, step=10, key="dr_limit"
+            cig = st.text_input("CIG code", placeholder="e.g. ABC1234567")
+        with col2:
+            supplier = st.text_input("Supplier name", placeholder="e.g. Forniture SpA")
+            year = st.number_input(
+                "Year", min_value=2010, max_value=2030, value=None, step=1
             )
-            dr_submitted = st.form_submit_button("Search by date range", type="primary")
+        limit = st.slider("Max records", min_value=10, max_value=500, value=100, step=10)
+        submitted = st.form_submit_button("Search", type="primary")
 
-        if dr_submitted:
-            if not start_date or not end_date:
-                st.warning("Please select both a start date and an end date.")
-            elif end_date < start_date:
-                st.warning("End date must be on or after start date.")
-            else:
-                with st.spinner("Fetching releases concurrently…"):
-                    try:
-                        client = Client()
-                        releases = client.search_by_date_range(
-                            start_date=str(start_date),
-                            end_date=str(end_date),
-                            buyer=dr_buyer or None,
-                            supplier=dr_supplier or None,
-                            limit=dr_limit,
-                        )
-                        df = releases_to_contracts(releases)
-                        _set_df(df)
-                    except AnacTimeoutError:
-                        st.error("Request timed out. Try a narrower date range.")
-                        df = None
-                    except AnacClientError as exc:
-                        st.error(f"API error: {exc}")
-                        df = None
+    if submitted:
+        if not any([buyer, supplier, cig]):
+            st.warning("Please enter at least one search term.")
+        else:
+            with st.spinner("Fetching from ANAC API…"):
+                try:
+                    client = Client()
+                    releases = client.search_contracts(
+                        buyer=buyer or None,
+                        supplier=supplier or None,
+                        cig=cig or None,
+                        year=int(year) if year else None,
+                        limit=limit,
+                    )
+                    df = releases_to_contracts(releases)
+                    _set_df(df)
+                except AnacTimeoutError:
+                    st.error("Request timed out. The ANAC API may be slow — try again.")
+                    df = None
+                except AnacClientError as exc:
+                    st.error(f"API error: {exc}")
+                    df = None
 
-                if df is not None:
-                    if df.is_empty():
-                        st.info("No releases found in this date range.")
-                    else:
-                        st.success(f"Found **{len(df):,}** contract(s).")
-                        st.dataframe(
-                            df.select([
-                                "cig", "buyer_name", "supplier_name",
-                                "tender_title", "procurement_method",
-                                "contract_value", "currency", "award_date",
-                            ]),
-                            use_container_width=True,
-                            hide_index=True,
-                        )
+            if df is not None:
+                if df.is_empty():
+                    st.info("No results found for this query.")
+                else:
+                    st.success(f"Found **{len(df):,}** contract(s).")
+                    st.dataframe(
+                        df.select([
+                            "cig", "buyer_name", "supplier_name",
+                            "tender_title", "procurement_method",
+                            "contract_value", "currency", "award_date",
+                        ]),
+                        use_container_width=True,
+                        hide_index=True,
+                    )
+                    st.caption(
+                        "Switch to **Profile**, **Red Flags**, or **Export** to explore."
+                    )
+
+    df = _get_df()
+    if df is not None and not df.is_empty() and not submitted:
+        st.info(
+            f"Current dataset: **{len(df):,}** contracts loaded. "
+            "Use the form above to run a new search."
+        )
 
 
 # ------------------------------------------------------------------
@@ -213,11 +147,12 @@ if page == "Search":
 # ------------------------------------------------------------------
 
 elif page == "Bulk Search":
-    st.title("Bulk Supplier Search")
+    st.title("Bulk Search")
     st.markdown(
-        "Search across all ANAC procurement records using locally cached monthly exports. "
-        "Much faster than the API for large-scale supplier lookups, "
-        "but **buyer names are not available** in the bulk data."
+        "Search across **all** ANAC procurement records using locally cached monthly exports. "
+        "Supports date-range and supplier filters across millions of records. "
+        "**Buyer names are not available** in the bulk data — "
+        "use a CIG from the results in the **Search** page to retrieve full details."
     )
     st.caption(
         "Files are downloaded from the ANAC open data portal (~150–200 MB each) "
@@ -234,16 +169,18 @@ elif page == "Bulk Search":
         col1, col2 = st.columns(2)
         with col1:
             b_supplier = st.text_input(
-                "Supplier name (required)", placeholder="e.g. Costruzioni SpA"
+                "Supplier name", placeholder="e.g. Costruzioni SpA (leave blank for all)"
             )
-            b_year = st.number_input(
-                "Year (optional)", min_value=2000, max_value=2030, value=None, step=1,
-                key="b_year",
-            )
-        with col2:
+            b_start = st.date_input("Award date from", value=None, key="b_start")
             b_min = st.number_input(
                 "Min award value (EUR)", min_value=0.0, value=None, step=1000.0, key="b_min"
             )
+        with col2:
+            b_year = st.number_input(
+                "Year (overrides date range)", min_value=2000, max_value=2030,
+                value=None, step=1, key="b_year",
+            )
+            b_end = st.date_input("Award date to", value=None, key="b_end")
             b_max = st.number_input(
                 "Max award value (EUR)", min_value=0.0, value=None, step=1000.0, key="b_max"
             )
@@ -251,11 +188,15 @@ elif page == "Bulk Search":
             "Max records", min_value=10, max_value=2000, value=200, step=10, key="b_limit"
         )
         force = st.checkbox("Force re-download", value=False)
-        b_submitted = st.form_submit_button("Search bulk data", type="primary")
+        b_submitted = st.form_submit_button("Search", type="primary")
 
     if b_submitted:
-        if not b_supplier:
-            st.warning("Please enter a supplier name to search.")
+        if not any([b_supplier, b_start, b_end, b_year, b_min, b_max]):
+            st.warning(
+                "Please enter at least one filter (supplier, date range, year, or value)."
+            )
+        elif b_start and b_end and b_end < b_start:
+            st.warning("End date must be on or after start date.")
         else:
             progress_bar = st.progress(0.0, text="Downloading datasets…")
 
@@ -266,6 +207,8 @@ elif page == "Bulk Search":
                 with st.spinner("Searching bulk data…"):
                     df_bulk = bulk_module.search_awards(
                         supplier=b_supplier or None,
+                        start_date=str(b_start) if b_start else None,
+                        end_date=str(b_end) if b_end else None,
                         year=int(b_year) if b_year else None,
                         min_value=float(b_min) if b_min is not None else None,
                         max_value=float(b_max) if b_max is not None else None,
@@ -287,8 +230,8 @@ elif page == "Bulk Search":
                     st.success(f"Found **{len(df_bulk):,}** record(s).")
                     st.dataframe(df_bulk, use_container_width=True, hide_index=True)
                     st.caption(
-                        "Buyer names are not available in bulk data. "
-                        "Use a CIG from the table above in the **Search** page for full details."
+                        "Copy a CIG from the table above and paste it into **Search** "
+                        "to retrieve the full OCDS record including buyer name."
                     )
                     st.download_button(
                         label="Download CSV",
@@ -300,7 +243,7 @@ elif page == "Bulk Search":
     df_bulk = _get_bulk_df()
     if df_bulk is not None and not df_bulk.is_empty() and not b_submitted:
         st.info(
-            f"Last bulk search: **{len(df_bulk):,}** records loaded. "
+            f"Last search: **{len(df_bulk):,}** records loaded. "
             "Run a new search above."
         )
 

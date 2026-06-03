@@ -85,41 +85,6 @@ class Client:
         raw = self._get(f"/releases/{ocid}")
         return _as_list(raw)
 
-    def search_by_date_range(
-        self,
-        start_date: str,
-        end_date: str,
-        buyer: str | None = None,
-        supplier: str | None = None,
-        limit: int = 200,
-    ) -> list[dict]:
-        """Fetch releases whose tender start date falls within [start_date, end_date].
-
-        Uses the API's native ``filterField=tenderStartDate`` parameter to return
-        only releases in the requested window, then optionally filters by buyer/supplier.
-
-        Args:
-            start_date: Inclusive lower bound, ISO format (e.g. "2024-01-01").
-            end_date: Inclusive upper bound, ISO format (e.g. "2024-12-31").
-            buyer: Buyer name substring (case-insensitive, in-memory filter).
-            supplier: Supplier name substring (case-insensitive, in-memory filter).
-            limit: Maximum records to return.
-        """
-        raw = self._get(
-            "/releases",
-            params={
-                "filterField": "tenderStartDate",
-                "filterArgs": f"{start_date},{end_date}",
-                "limit": limit,
-            },
-        )
-        releases = _as_list(raw)
-
-        if buyer or supplier:
-            releases = _filter_releases(releases, buyer=buyer, supplier=supplier, year=None)
-
-        return releases[:limit]
-
     def search_contracts(
         self,
         buyer: str | None = None,

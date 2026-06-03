@@ -182,6 +182,33 @@ def test_search_awards_year_filter(fake_cache: Path) -> None:
     assert df["cig"][0] == "AAA0000001"
 
 
+def test_search_awards_start_date(fake_cache: Path) -> None:
+    df = search_awards(start_date="2024-01-01", cache_dir=fake_cache)
+    assert len(df) == 1
+    assert df["cig"][0] == "AAA0000001"
+
+
+def test_search_awards_end_date(fake_cache: Path) -> None:
+    df = search_awards(end_date="2023-12-31", cache_dir=fake_cache)
+    assert len(df) == 1
+    assert df["cig"][0] == "BBB0000002"
+
+
+def test_search_awards_date_range(fake_cache: Path) -> None:
+    df = search_awards(start_date="2024-01-01", end_date="2024-12-31", cache_dir=fake_cache)
+    assert len(df) == 1
+    assert df["cig"][0] == "AAA0000001"
+
+
+def test_search_awards_year_ignored_when_dates_set(fake_cache: Path) -> None:
+    # year=2023 with start/end spanning 2024 → date range wins
+    df = search_awards(
+        year=2023, start_date="2024-01-01", end_date="2024-12-31", cache_dir=fake_cache
+    )
+    assert len(df) == 1
+    assert df["cig"][0] == "AAA0000001"
+
+
 def test_search_awards_min_value(fake_cache: Path) -> None:
     df = search_awards(min_value=100_000, cache_dir=fake_cache)
     assert len(df) == 1

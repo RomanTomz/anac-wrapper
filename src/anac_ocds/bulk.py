@@ -125,6 +125,8 @@ def ensure_datasets(
 
 def search_awards(
     supplier: str | None = None,
+    start_date: str | None = None,
+    end_date: str | None = None,
     year: int | None = None,
     min_value: float | None = None,
     max_value: float | None = None,
@@ -133,7 +135,7 @@ def search_awards(
     force_refresh: bool = False,
     progress_callback=None,
 ) -> pl.DataFrame:
-    """Search bulk award data by supplier name, year, and/or value range.
+    """Search bulk award data by supplier name, date range, and/or value range.
 
     Downloads (and caches) aggiudicazioni + aggiudicatari if not already cached,
     then joins them and returns matching rows.
@@ -147,7 +149,9 @@ def search_awards(
 
     Args:
         supplier: Substring to match against supplier name (case-insensitive).
-        year: Filter by award year.
+        start_date: Inclusive lower bound on award date, ISO format "YYYY-MM-DD".
+        end_date: Inclusive upper bound on award date, ISO format "YYYY-MM-DD".
+        year: Filter by award year (convenience shortcut; overridden by start/end_date).
         min_value: Minimum award amount (EUR).
         max_value: Maximum award amount (EUR).
         limit: Maximum rows to return.
@@ -208,7 +212,11 @@ def search_awards(
         ])
     )
 
-    if year:
+    if start_date:
+        joined = joined.filter(pl.col("award_date") >= start_date)
+    if end_date:
+        joined = joined.filter(pl.col("award_date") <= end_date)
+    if year and not start_date and not end_date:
         joined = joined.filter(pl.col("award_date").str.starts_with(str(year)))
 
     if min_value is not None:
