@@ -12,7 +12,15 @@ dependencies = [
     "python-dotenv>=1.0",
 ]
 
+[project.scripts]
+anac-ocds-mcp = "anac_ocds.mcp_server:main"
+anac-ocds-mcp-test = "anac_ocds.mcp_test:main"
+
 [project.optional-dependencies]
+mcp = [
+    "mcp>=1.0",
+]
+
 dev = [
     "pytest>=8.0",
     "ruff>=0.4",

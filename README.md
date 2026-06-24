@@ -208,3 +208,99 @@ This is an open-source project. Contributions are welcome. Please:
 2. Keep the ethical framing — indicators are leads, not conclusions
 3. Add tests for any new normalisation or red flag logic
 4. Run `ruff check .` before opening a PR
+
+---
+
+## MCP server
+
+This package can also run as a Model Context Protocol (MCP) server so AI tools can query ANAC OCDS data through structured tools instead of hand-written Python.
+
+### Start the server
+
+```bash
+uv run --extra mcp anac-ocds-mcp
+```
+
+The server exposes these tools:
+
+| Tool | What it does |
+|---|---|
+| `get_release` | Fetch all OCDS releases for an OCID |
+| `search_contracts` | Search live ANAC releases by CIG, OCID, buyer, supplier, or year |
+| `normalise_releases` | Flatten raw OCDS releases into contract rows |
+| `search_bulk_awards` | Search bulk award data by supplier, date, and value |
+| `run_red_flags` | Run repeated-award, below-threshold, and single-bidder indicators |
+
+It also exposes resources:
+
+| Resource | What it provides |
+|---|---|
+| `anac://limitations` | Methodology, coverage, and red-flag caveats |
+| `anac://thresholds` | Procurement thresholds used by the below-threshold indicator |
+| `anac://cache-status` | Local bulk dataset cache status |
+
+### Example MCP client usage
+
+A typical MCP-enabled assistant can call tools like this:
+
+```json
+{
+  "tool": "search_contracts",
+  "arguments": {
+    "cig": "1234567890",
+    "limit": 10
+  }
+}
+```
+
+Then normalise and inspect the result:
+
+```json
+{
+  "tool": "normalise_releases",
+  "arguments": {
+    "releases": "<releases returned by search_contracts>",
+    "row_limit": 100
+  }
+}
+```
+
+And run investigative indicators:
+
+```json
+{
+  "tool": "run_red_flags",
+  "arguments": {
+    "contracts": "<rows returned by normalise_releases>",
+    "min_awards": 5,
+    "threshold_window_pct": 0.1
+  }
+}
+```
+
+> Important: red-flag tools return investigative leads, not findings. Always verify against source documents.
+
+### Test/playground entrypoint
+
+Use the playground entrypoint to inspect MCP-style payloads without configuring an MCP client.
+
+No-network fixture demo:
+
+```bash
+uv run anac-ocds-mcp-test
+# same as: uv run anac-ocds-mcp-test offline
+```
+
+Live API demo:
+
+```bash
+uv run anac-ocds-mcp-test live --cig <CIG> --limit 5
+```
+
+Bulk supplier search demo:
+
+```bash
+uv run anac-ocds-mcp-test bulk --supplier "ACME" --year 2023 --limit 10
+```
+
+The live API and bulk demos may be slow because they call ANAC services. Buyer/supplier/year searches against the live OCDS API are batch filters, not guaranteed full-database searches; use `bulk` for broader supplier/date/value discovery and CIG lookups for full OCDS detail.
